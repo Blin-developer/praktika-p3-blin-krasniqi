@@ -1,0 +1,47 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+
+export class ApiError extends Error {
+  constructor(message, status, errors = null) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+export async function apiRequest(path, { method = 'GET', body = null, token = null } = {}) {
+  const authToken = token ?? localStorage.getItem('cbms_token');
+  const headers = {
+    Accept: 'application/json',
+  };
+
+  if (body !== null) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body !== null ? JSON.stringify(body) : null,
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await response.json() : null;
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('cbms_token');
+    }
+    throw new ApiError(
+      data?.message || `Request failed with status ${response.status}`,
+      response.status,
+      data?.errors || null
+    );
+  }
+
+  return data;
+}
