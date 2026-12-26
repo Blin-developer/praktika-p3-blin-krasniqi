@@ -11,11 +11,12 @@ export class ApiError extends Error {
 
 export async function apiRequest(path, { method = 'GET', body = null, token = null } = {}) {
   const authToken = token ?? localStorage.getItem('cbms_token');
+  const isFormData = body instanceof FormData;
   const headers = {
     Accept: 'application/json',
   };
 
-  if (body !== null) {
+  if (body !== null && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -26,7 +27,7 @@ export async function apiRequest(path, { method = 'GET', body = null, token = nu
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== null ? JSON.stringify(body) : null,
+    body: body === null ? null : isFormData ? body : JSON.stringify(body),
   });
 
   const contentType = response.headers.get('content-type') || '';
@@ -44,4 +45,25 @@ export async function apiRequest(path, { method = 'GET', body = null, token = nu
   }
 
   return data;
+}
+
+export async function apiDownload(path, filename = 'download') {
+  const authToken = localStorage.getItem('cbms_token');
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+  });
+
+  if (!response.ok) {
+    throw new ApiError(`Download failed (${response.status})`, response.status);
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
 }

@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CompanySettingSeeder::class,
             UserSeeder::class,
+            ClientSeeder::class,
         ]);
     }
 }

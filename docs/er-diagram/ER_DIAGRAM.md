@@ -1,12 +1,18 @@
-# Diagrami ER — Client & Business Management System (Java 1)
+# Diagrami ER — Client & Business Management System (Java 1–2)
 
-Ky dokument përshkruan entitetet e implementuara në Javën 1 (Identiteti, Rolet, Konfigurimet e Kompanisë dhe Audit Log).
+Ky dokument përshkruan entitetet e implementuara deri në Ditën 3 (Identiteti, Rolet, Audit Log, dhe CRM: Klientët, Kontaktet, Komunikimet, Dokumentet).
 
 ```mermaid
 erDiagram
     users ||--o{ user_roles : has
     roles ||--o{ user_roles : assigned_to
     users ||--o{ audit_logs : triggers
+    users ||--o{ clients : owns
+    clients ||--o{ contacts : has
+    clients ||--o{ communications : logs
+    users ||--o{ communications : writes
+    clients ||--o{ client_documents : stores
+    users ||--o{ client_documents : uploads
 
     users {
         bigint id PK
@@ -63,5 +69,59 @@ erDiagram
         string ip_address
         string user_agent
         timestamp created_at
+    }
+
+    clients {
+        bigint id PK
+        string name
+        enum type
+        string business_id
+        string email
+        string phone
+        string address
+        string city
+        string country
+        enum status
+        bigint owner_id FK
+        bigint user_id FK
+        text notes
+        timestamp archived_at
+        timestamps created_updated
+    }
+
+    contacts {
+        bigint id PK
+        bigint client_id FK
+        string name
+        string role
+        string email
+        string phone
+        boolean is_primary
+        timestamps created_updated
+    }
+
+    communications {
+        bigint id PK
+        bigint client_id FK
+        bigint user_id FK
+        enum type
+        timestamp communicated_at
+        text summary
+        boolean is_internal
+        timestamps created_updated
+    }
+
+    client_documents {
+        bigint id PK
+        bigint client_id FK
+        bigint uploaded_by FK
+        string name
+        string category
+        string file_path
+        string original_name
+        string mime_type
+        bigint file_size
+        boolean is_visible_to_client
+        timestamps created_updated
     }
 ```

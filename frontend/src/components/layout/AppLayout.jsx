@@ -22,11 +22,10 @@ const NAV_ITEMS = [
     roles: ['admin'],
   },
   {
-    to: '/crm-preview',
-    label: 'CRM & Ofertat (Java 2)',
+    to: '/clients',
+    label: 'Klientët (CRM)',
     icon: Building2,
-    roles: ['admin', 'sales_manager'],
-    disabled: true,
+    roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
   },
   {
     to: '/finance-preview',
