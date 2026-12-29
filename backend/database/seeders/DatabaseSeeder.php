@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             CompanySettingSeeder::class,
             UserSeeder::class,
             ClientSeeder::class,
+            CatalogSeeder::class,
+            QuotationSeeder::class,
         ]);
     }
 }

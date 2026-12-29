@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ClientDocumentController;
 use App\Http\Controllers\Api\CommunicationController;
 use App\Http\Controllers\Api\CompanySettingController;
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\QuotationController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,5 +67,39 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     // Document download (staff + authorized client owner checked inside controller)
     Route::middleware('role:admin,sales_manager,finance_manager,project_manager,client')->group(function () {
         Route::get('/clients/{client}/documents/{document}/download', [ClientDocumentController::class, 'download']);
+    });
+
+    // Catalog & Categories
+    Route::middleware('role:admin,sales_manager,finance_manager,project_manager')->group(function () {
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::get('/catalog', [CatalogController::class, 'index']);
+    });
+
+    Route::middleware('role:admin,sales_manager')->group(function () {
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::put('/categories/{category}', [CategoryController::class, 'update']);
+        Route::post('/catalog', [CatalogController::class, 'store']);
+        Route::put('/catalog/{item}', [CatalogController::class, 'update']);
+    });
+
+    // Quotations
+    Route::middleware('role:admin,sales_manager,finance_manager,project_manager')->group(function () {
+        Route::get('/quotations', [QuotationController::class, 'index']);
+    });
+
+    Route::middleware('role:admin,sales_manager,finance_manager,project_manager,client')->group(function () {
+        Route::get('/quotations/{quotation}', [QuotationController::class, 'show']);
+    });
+
+    Route::middleware('role:admin,sales_manager')->group(function () {
+        Route::post('/quotations', [QuotationController::class, 'store']);
+        Route::put('/quotations/{quotation}', [QuotationController::class, 'update']);
+        Route::post('/quotations/{quotation}/send', [QuotationController::class, 'send']);
+        Route::post('/quotations/{quotation}/new-version', [QuotationController::class, 'newVersion']);
+    });
+
+    Route::middleware('role:admin,sales_manager,client')->group(function () {
+        Route::post('/quotations/{quotation}/approve', [QuotationController::class, 'approve']);
+        Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject']);
     });
 });

@@ -13,6 +13,11 @@ erDiagram
     users ||--o{ communications : writes
     clients ||--o{ client_documents : stores
     users ||--o{ client_documents : uploads
+    categories ||--o{ products_services : groups
+    clients ||--o{ quotations : receives
+    quotations ||--o{ quotation_items : contains
+    products_services ||--o{ quotation_items : referenced_in
+    quotations ||--o{ quotation_history : tracks
 
     users {
         bigint id PK
@@ -123,5 +128,76 @@ erDiagram
         bigint file_size
         boolean is_visible_to_client
         timestamps created_updated
+    }
+
+    categories {
+        bigint id PK
+        string name
+        string slug UK
+        string description
+        boolean is_active
+        timestamps created_updated
+    }
+
+    products_services {
+        bigint id PK
+        bigint category_id FK
+        string code UK
+        string name
+        enum type
+        string unit
+        decimal price
+        decimal tax_rate
+        text description
+        boolean is_active
+        timestamps created_updated
+    }
+
+    quotations {
+        bigint id PK
+        string quotation_number UK
+        int version
+        bigint parent_quotation_id FK
+        bigint client_id FK
+        bigint contact_id FK
+        bigint created_by FK
+        date issue_date
+        date valid_until
+        enum status
+        decimal discount_percent
+        decimal subtotal
+        decimal discount_amount
+        decimal net_total
+        decimal tax_total
+        decimal total
+        timestamps created_updated
+    }
+
+    quotation_items {
+        bigint id PK
+        bigint quotation_id FK
+        bigint product_service_id FK
+        string item_code
+        string name
+        string unit
+        decimal quantity
+        decimal unit_price
+        decimal discount_percent
+        decimal tax_rate
+        decimal line_net
+        decimal line_tax
+        decimal line_total
+        timestamps created_updated
+    }
+
+    quotation_history {
+        bigint id PK
+        bigint quotation_id FK
+        bigint user_id FK
+        string action
+        string from_status
+        string to_status
+        text comment
+        timestamp created_at
     }
 ```

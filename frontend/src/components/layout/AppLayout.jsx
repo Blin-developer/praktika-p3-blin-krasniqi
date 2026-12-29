@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Building2,
+  FileText,
   FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Receipt,
   ShieldCheck,
   Users,
@@ -25,6 +27,18 @@ const NAV_ITEMS = [
     to: '/clients',
     label: 'Klientët (CRM)',
     icon: Building2,
+    roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
+  },
+  {
+    to: '/catalog',
+    label: 'Katalogu',
+    icon: Package,
+    roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
+  },
+  {
+    to: '/quotations',
+    label: 'Ofertat',
+    icon: FileText,
     roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
   },
   {

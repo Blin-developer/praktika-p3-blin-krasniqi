@@ -3,9 +3,13 @@ import { AppLayout } from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ForbiddenPage } from './pages/auth/ForbiddenPage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { CatalogPage } from './pages/catalog/CatalogPage';
 import { ClientDetailPage } from './pages/crm/ClientDetailPage';
 import { ClientsPage } from './pages/crm/ClientsPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { QuotationDetailPage } from './pages/quotations/QuotationDetailPage';
+import { QuotationFormPage } from './pages/quotations/QuotationFormPage';
+import { QuotationsPage } from './pages/quotations/QuotationsPage';
 import { UsersPage } from './pages/settings/UsersPage';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 
@@ -30,6 +34,14 @@ export default function App() {
               >
                 <Route path="/clients" element={<ClientsPage />} />
                 <Route path="/clients/:id" element={<ClientDetailPage />} />
+                <Route path="/catalog" element={<CatalogPage />} />
+                <Route path="/quotations" element={<QuotationsPage />} />
+                <Route path="/quotations/:id" element={<QuotationDetailPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['admin', 'sales_manager']} />}>
+                <Route path="/quotations/new" element={<QuotationFormPage />} />
+                <Route path="/quotations/:id/edit" element={<QuotationFormPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
