@@ -42,11 +42,16 @@ const NAV_ITEMS = [
     roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
   },
   {
-    to: '/finance-preview',
-    label: 'Faturat & Pagesat (Java 3-4)',
+    to: '/contracts',
+    label: 'Kontratat',
+    icon: FileText,
+    roles: ['admin', 'sales_manager', 'finance_manager', 'project_manager'],
+  },
+  {
+    to: '/invoices',
+    label: 'Faturat',
     icon: Receipt,
-    roles: ['admin', 'finance_manager'],
-    disabled: true,
+    roles: ['admin', 'finance_manager', 'sales_manager'],
   },
   {
     to: '/projects-preview',

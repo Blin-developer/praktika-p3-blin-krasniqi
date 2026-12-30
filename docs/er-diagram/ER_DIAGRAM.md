@@ -18,6 +18,12 @@ erDiagram
     quotations ||--o{ quotation_items : contains
     products_services ||--o{ quotation_items : referenced_in
     quotations ||--o{ quotation_history : tracks
+    clients ||--o{ contracts : signs
+    quotations ||--o{ contracts : originates
+    contracts ||--o{ contract_history : tracks
+    clients ||--o{ invoices : billed_to
+    quotations ||--o{ invoices : converted_from
+    invoices ||--o{ invoice_items : contains
 
     users {
         bigint id PK
@@ -199,5 +205,70 @@ erDiagram
         string to_status
         text comment
         timestamp created_at
+    }
+
+    contracts {
+        bigint id PK
+        string contract_number UK
+        bigint client_id FK
+        bigint quotation_id FK
+        bigint owner_id FK
+        string title
+        date start_date
+        date end_date
+        decimal value
+        enum status
+        boolean is_visible_to_client
+        string document_path
+        timestamps created_updated
+    }
+
+    contract_history {
+        bigint id PK
+        bigint contract_id FK
+        bigint user_id FK
+        string from_status
+        string to_status
+        text comment
+        timestamp created_at
+    }
+
+    invoice_sequences {
+        smallint year PK
+        int last_number
+        timestamps created_updated
+    }
+
+    invoices {
+        bigint id PK
+        string invoice_number UK
+        bigint client_id FK
+        bigint quotation_id FK
+        bigint created_by FK
+        date issue_date
+        date due_date
+        enum status
+        enum payment_status
+        decimal total
+        decimal paid_amount
+        decimal balance_due
+        json company_snapshot
+        json client_snapshot
+        timestamps created_updated
+    }
+
+    invoice_items {
+        bigint id PK
+        bigint invoice_id FK
+        bigint product_service_id FK
+        string item_code
+        string name
+        decimal quantity
+        decimal unit_price
+        decimal tax_rate
+        decimal line_net
+        decimal line_tax
+        decimal line_total
+        timestamps created_updated
     }
 ```

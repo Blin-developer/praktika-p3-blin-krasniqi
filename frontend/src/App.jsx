@@ -4,9 +4,13 @@ import { AuthProvider } from './context/AuthContext';
 import { ForbiddenPage } from './pages/auth/ForbiddenPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { CatalogPage } from './pages/catalog/CatalogPage';
+import { ContractsPage } from './pages/contracts/ContractsPage';
 import { ClientDetailPage } from './pages/crm/ClientDetailPage';
 import { ClientsPage } from './pages/crm/ClientsPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { InvoiceDetailPage } from './pages/invoices/InvoiceDetailPage';
+import { InvoiceFormPage } from './pages/invoices/InvoiceFormPage';
+import { InvoicesPage } from './pages/invoices/InvoicesPage';
 import { QuotationDetailPage } from './pages/quotations/QuotationDetailPage';
 import { QuotationFormPage } from './pages/quotations/QuotationFormPage';
 import { QuotationsPage } from './pages/quotations/QuotationsPage';
@@ -37,6 +41,17 @@ export default function App() {
                 <Route path="/catalog" element={<CatalogPage />} />
                 <Route path="/quotations" element={<QuotationsPage />} />
                 <Route path="/quotations/:id" element={<QuotationDetailPage />} />
+                <Route path="/contracts" element={<ContractsPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['admin', 'finance_manager', 'sales_manager']} />}>
+                <Route path="/invoices" element={<InvoicesPage />} />
+                <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['admin', 'finance_manager']} />}>
+                <Route path="/invoices/new" element={<InvoiceFormPage />} />
+                <Route path="/invoices/:id/edit" element={<InvoiceFormPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['admin', 'sales_manager']} />}>

@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanySetting;
+use App\Models\Invoice;
 use App\Models\ProductService;
 use App\Models\Quotation;
 use App\Models\QuotationHistory;
 use App\Models\Role;
 use App\Services\AuditLogger;
 use App\Services\DocumentCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -340,6 +344,96 @@ class QuotationController extends Controller
         });
 
         return response()->json(['quotation' => $newQuotation->load('items')], 201);
+    }
+
+    public function convertToInvoice(Request $request, Quotation $quotation): JsonResponse
+    {
+        if ($quotation->status !== Quotation::STATUS_APPROVED) {
+            return response()->json([
+                'message' => 'Only approved quotations can be converted to an invoice.',
+            ], 422);
+        }
+
+        // Idempotent conversion (T06): return existing non-cancelled invoice if already converted
+        $existing = Invoice::where('quotation_id', $quotation->id)
+            ->where('status', '!=', Invoice::STATUS_CANCELLED)
+            ->with(['client:id,name', 'items'])
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'invoice' => $existing,
+                'already_existed' => true,
+            ]);
+        }
+
+        $quotation->load('items');
+
+        $invoice = DB::transaction(function () use ($quotation, $request) {
+            $invoice = Invoice::create([
+                'invoice_number' => null,
+                'client_id' => $quotation->client_id,
+                'quotation_id' => $quotation->id,
+                'created_by' => $request->user()->id,
+                'issue_date' => now()->toDateString(),
+                'due_date' => now()->addDays(15)->toDateString(),
+                'status' => Invoice::STATUS_DRAFT,
+                'payment_status' => Invoice::PAYMENT_UNPAID,
+                'discount_percent' => $quotation->discount_percent,
+                'subtotal' => $quotation->subtotal,
+                'discount_amount' => $quotation->discount_amount,
+                'net_total' => $quotation->net_total,
+                'tax_total' => $quotation->tax_total,
+                'total' => $quotation->total,
+                'paid_amount' => '0.00',
+                'balance_due' => $quotation->total,
+                'terms' => $quotation->terms,
+                'notes' => $quotation->notes,
+            ]);
+
+            foreach ($quotation->items as $item) {
+                $invoice->items()->create($item->only([
+                    'product_service_id', 'item_code', 'name', 'description', 'unit',
+                    'quantity', 'unit_price', 'discount_percent', 'tax_rate',
+                    'line_subtotal', 'line_discount', 'line_net', 'line_tax', 'line_total', 'sort_order',
+                ]));
+            }
+
+            AuditLogger::log(
+                action: 'quotation.converted_to_invoice',
+                userId: $request->user()->id,
+                auditableType: Invoice::class,
+                auditableId: $invoice->id,
+                newValues: ['quotation_id' => $quotation->id, 'quotation_number' => $quotation->quotation_number],
+                request: $request
+            );
+
+            return $invoice;
+        });
+
+        return response()->json([
+            'invoice' => $invoice->load(['client:id,name', 'items']),
+            'already_existed' => false,
+        ], 201);
+    }
+
+    public function pdf(Request $request, Quotation $quotation): Response
+    {
+        $user = $request->user()->loadMissing('roles');
+        $quotation->load(['client', 'contact', 'items']);
+
+        if ($user->hasRole(Role::CLIENT)) {
+            abort_if($quotation->client?->user_id !== $user->id || $quotation->status === Quotation::STATUS_DRAFT, 403, 'Forbidden.');
+        }
+
+        $company = CompanySetting::first()?->toArray() ?? ['company_name' => 'CBMS Demo Company'];
+
+        $pdf = Pdf::loadView('pdf.quotation', [
+            'quotation' => $quotation,
+            'company' => $company,
+        ]);
+
+        return $pdf->download("{$quotation->quotation_number}.pdf");
     }
 
     private function authorizeDecision(Request $request, Quotation $quotation): void

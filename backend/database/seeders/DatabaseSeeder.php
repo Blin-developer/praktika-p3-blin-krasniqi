@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             ClientSeeder::class,
             CatalogSeeder::class,
             QuotationSeeder::class,
+            ContractSeeder::class,
+            InvoiceSeeder::class,
         ]);
     }
 }

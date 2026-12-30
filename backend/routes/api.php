@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\ClientDocumentController;
 use App\Http\Controllers\Api\CommunicationController;
 use App\Http\Controllers\Api\CompanySettingController;
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\QuotationController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +91,7 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
 
     Route::middleware('role:admin,sales_manager,finance_manager,project_manager,client')->group(function () {
         Route::get('/quotations/{quotation}', [QuotationController::class, 'show']);
+        Route::get('/quotations/{quotation}/pdf', [QuotationController::class, 'pdf']);
     });
 
     Route::middleware('role:admin,sales_manager')->group(function () {
@@ -98,8 +101,45 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
         Route::post('/quotations/{quotation}/new-version', [QuotationController::class, 'newVersion']);
     });
 
+    Route::middleware('role:admin,sales_manager,finance_manager')->group(function () {
+        Route::post('/quotations/{quotation}/convert-to-invoice', [QuotationController::class, 'convertToInvoice']);
+    });
+
     Route::middleware('role:admin,sales_manager,client')->group(function () {
         Route::post('/quotations/{quotation}/approve', [QuotationController::class, 'approve']);
         Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject']);
+    });
+
+    // Contracts
+    Route::middleware('role:admin,sales_manager,finance_manager,project_manager')->group(function () {
+        Route::get('/contracts', [ContractController::class, 'index']);
+    });
+
+    Route::middleware('role:admin,sales_manager,finance_manager,project_manager,client')->group(function () {
+        Route::get('/contracts/{contract}', [ContractController::class, 'show']);
+        Route::get('/contracts/{contract}/document', [ContractController::class, 'downloadDocument']);
+    });
+
+    Route::middleware('role:admin,sales_manager')->group(function () {
+        Route::post('/contracts', [ContractController::class, 'store']);
+        Route::put('/contracts/{contract}', [ContractController::class, 'update']);
+        Route::post('/contracts/{contract}/document', [ContractController::class, 'uploadDocument']);
+    });
+
+    // Invoices
+    Route::middleware('role:admin,finance_manager,sales_manager')->group(function () {
+        Route::get('/invoices', [InvoiceController::class, 'index']);
+    });
+
+    Route::middleware('role:admin,finance_manager,sales_manager,client')->group(function () {
+        Route::get('/invoices/{invoice}', [InvoiceController::class, 'show']);
+        Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf']);
+    });
+
+    Route::middleware('role:admin,finance_manager')->group(function () {
+        Route::post('/invoices', [InvoiceController::class, 'store']);
+        Route::put('/invoices/{invoice}', [InvoiceController::class, 'update']);
+        Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue']);
+        Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel']);
     });
 });

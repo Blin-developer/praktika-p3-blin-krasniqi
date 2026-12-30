@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Copy, Send, XCircle } from 'lucide-react';
-import { apiRequest } from '../../api/client';
+import { ArrowLeft, CheckCircle2, Copy, Download, FileCheck, Send, XCircle } from 'lucide-react';
+import { apiDownload, apiRequest } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 
 export function QuotationDetailPage() {
@@ -43,6 +43,10 @@ export function QuotationDetailPage() {
         navigate(`/quotations/${res.quotation.id}/edit`);
         return;
       }
+      if (endpoint === 'convert-to-invoice') {
+        navigate(`/invoices/${res.invoice.id}`);
+        return;
+      }
       setSuccess(msg);
       setShowReject(false);
       loadQuotation();
@@ -69,35 +73,50 @@ export function QuotationDetailPage() {
           </p>
         </div>
 
-        {canWrite && (
-          <div className="flex flex-wrap gap-2">
-            {quotation.status === 'draft' && (
-              <>
-                <Link to={`/quotations/${id}/edit`} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                  Ndrysho Draft
-                </Link>
-                <button type="button" onClick={() => handleAction('send', null, 'Oferta u dërgua.')} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                  <Send className="h-4 w-4" /> Dërgo ofertën
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => apiDownload(`/quotations/${id}/pdf`, `${quotation.quotation_number}.pdf`)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4" /> Shkarko PDF
+          </button>
+
+          {canWrite && (
+            <>
+              {quotation.status === 'draft' && (
+                <>
+                  <Link to={`/quotations/${id}/edit`} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    Ndrysho Draft
+                  </Link>
+                  <button type="button" onClick={() => handleAction('send', null, 'Oferta u dërgua.')} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                    <Send className="h-4 w-4" /> Dërgo ofertën
+                  </button>
+                </>
+              )}
+              {quotation.status === 'sent' && (
+                <>
+                  <button type="button" onClick={() => handleAction('approve', null, 'Oferta u aprovua.')} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" /> Aprovo
+                  </button>
+                  <button type="button" onClick={() => setShowReject((p) => !p)} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                    <XCircle className="h-4 w-4" /> Refuzo
+                  </button>
+                </>
+              )}
+              {quotation.status === 'approved' && (
+                <button type="button" onClick={() => handleAction('convert-to-invoice')} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                  <FileCheck className="h-4 w-4" /> Konverto në Faturë
                 </button>
-              </>
-            )}
-            {quotation.status === 'sent' && (
-              <>
-                <button type="button" onClick={() => handleAction('approve', null, 'Oferta u aprovua.')} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
-                  <CheckCircle2 className="h-4 w-4" /> Aprovo
+              )}
+              {quotation.status !== 'draft' && (
+                <button type="button" onClick={() => handleAction('new-version')} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  <Copy className="h-4 w-4" /> Version i ri
                 </button>
-                <button type="button" onClick={() => setShowReject((p) => !p)} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                  <XCircle className="h-4 w-4" /> Refuzo
-                </button>
-              </>
-            )}
-            {quotation.status !== 'draft' && (
-              <button type="button" onClick={() => handleAction('new-version')} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                <Copy className="h-4 w-4" /> Version i ri
-              </button>
-            )}
-          </div>
-        )}
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
